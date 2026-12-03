@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Лунко — читання вголос у темпі</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E9ECF2;--paper:#FFFFFF;--ink:#18233A;--mute:#5B6780;--dim:#8C96AC;--line:#D3D9E5;--acc:#2D4BFF;--acc-ink:#fff;--mark:#FFD23F;--mark-ink:#18233A;--sel:#EEF1FF;
+ --ui:'Onest',system-ui,sans-serif;--read:'Literata',Georgia,serif;
+ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--bg:#0C1120;--paper:#141B2F;--ink:#EEF1F8;--mute:#98A5C1;--dim:#5A6586;--line:#27304A;--acc:#8499FF;--acc-ink:#0C1120;--sel:#1B2547}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--ui)}
+button,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 48px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:24px}
+h1{font:600 2.4rem/1 var(--read);margin:0;letter-spacing:-.02em}
+header p{margin:6px 0 0;color:var(--mute)}
+.tools{display:flex;gap:10px;align-items:center}.lang{display:flex;border:1px solid var(--line);border-radius:20px;overflow:hidden}.lang button{background:none;border:0;padding:0 13px;height:38px;font-weight:600;color:var(--mute)}.lang button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
+.icon-btn{background:none;border:1px solid var(--line);color:var(--ink);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
+.icon-btn:hover{background:var(--sel)}
+.icon-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+textarea{width:100%;min-height:360px;resize:vertical;border:0;background:none;outline:0;font:400 1.15rem/1.7 var(--read);padding:4px}
+.foot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;margin-top:8px;color:var(--mute);font-size:.92rem}
+.link{background:none;border:0;color:var(--acc);padding:4px 0;font-weight:500}
+.link+.link{margin-left:14px}
+.panel{display:grid;gap:22px}
+.lab{font-weight:600;margin:0 0 10px;display:block}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px;cursor:pointer;display:grid;gap:8px}
+.tile input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.tile:has(input:checked){border-color:var(--acc);background:var(--sel)}
+.tile:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.tile b{font-weight:600;display:block;line-height:1.2}
+.tile small{color:var(--mute);line-height:1.3;display:block;margin-top:2px}
+.tile svg{width:100%;height:34px;fill:var(--dim)}
+.tile svg .m{fill:var(--mark)}
+.tile:has(input:checked) svg{fill:var(--acc)}
+.tile:has(input:checked) svg .m{fill:var(--mark)}
+.wpm{display:flex;align-items:baseline;gap:10px}
+.wpm output{font:600 3.2rem/1 var(--read);min-width:3ch}
+.wpm span{color:var(--mute)}
+input[type=range]{width:100%;accent-color:var(--acc);margin:10px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:4px 12px;font-size:.92rem}
+.chip[aria-pressed=true]{border-color:var(--acc);background:var(--sel);font-weight:600}
+.chk{display:flex;gap:10px;align-items:center;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.go{background:var(--acc);color:var(--acc-ink);border:0;border-radius:14px;padding:16px 22px;font-size:1.15rem;font-weight:600;width:100%}
+.go:disabled{opacity:.4;cursor:not-allowed}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:center;text-align:center;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:.92rem}footer a{color:var(--acc);font-weight:500}
+.hide{display:none!important}
+
+/* STAGE */
+.stage{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:10;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.top{display:flex;align-items:center;gap:8px;padding:12px 16px;transition:opacity .4s}
+.top .sp{flex:1}
+.top .tag{color:var(--mute);font-size:.95rem}
+.stage.idle .top{opacity:0}.stage.idle{cursor:none}
+.tb{background:var(--paper);border:1px solid var(--line);color:var(--ink);height:42px;min-width:42px;border-radius:21px;padding:0 12px;display:inline-grid;place-items:center;font-weight:600}
+.tb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tb.main{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);width:54px;height:54px;border-radius:50%}
+.main-area{flex:1;min-height:0;overflow-y:auto;display:flex;padding:0 6vw;scrollbar-width:none}
+.main-area::-webkit-scrollbar{display:none}
+.txt{margin:auto;font-family:var(--read);max-width:1100px;width:100%;overflow-wrap:anywhere}
+.m-word .txt{text-align:center;font-size:calc(var(--fs)*clamp(3rem,14vw,11rem));font-weight:600;letter-spacing:-.02em;line-height:1.1}
+.m-group .txt{text-align:center;font-size:calc(var(--fs)*clamp(2rem,7vw,5.5rem));font-weight:600;line-height:1.2}
+.m-sent .txt{text-align:center;font-size:calc(var(--fs)*clamp(1.6rem,4.2vw,3.8rem));line-height:1.4}
+.m-kara .main-area{display:block;padding-top:14vh;padding-bottom:40vh;mask-image:linear-gradient(transparent,#000 12%,#000 80%,transparent)}
+.m-kara .txt{text-align:left;font-size:calc(var(--fs)*clamp(1.4rem,3vw,2.8rem));line-height:1.65;margin:0 auto}
+.txt p{margin:0 0 1.1em}
+.txt i{font-style:normal;color:var(--dim);transition:color .15s}
+.txt i.done{color:var(--ink)}
+.txt i.now{background:var(--mark);color:var(--mark-ink);border-radius:.22em;padding:0 .14em;margin:0 -.14em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.dock{padding:10px 16px 18px;display:grid;gap:10px}
+.tl{display:flex;gap:3px;height:16px;cursor:pointer;touch-action:none}
+.seg{flex-basis:0;min-width:3px;background:var(--line);border-radius:4px;overflow:hidden;position:relative}
+.seg i{position:absolute;inset:0;background:var(--acc);transform-origin:left;transform:scaleX(0)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.time{font-variant-numeric:tabular-nums;color:var(--mute)}
+.pace{display:flex;align-items:center;gap:8px}
+.pace b{font:600 1.5rem var(--read);min-width:3.2ch;text-align:center;font-variant-numeric:tabular-nums}
+.pace small{color:var(--mute)}
+.ctl{display:flex;gap:8px;align-items:center}
+.over{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 92%,transparent);display:grid;place-content:center;text-align:center;gap:18px;z-index:2}
+.over .big{font:600 clamp(6rem,30vw,16rem)/1 var(--read);color:var(--acc)}
+.over h2{font:600 2.6rem var(--read);margin:0}
+.over .acts{display:flex;gap:10px;justify-content:center}
+.over .go{width:auto}
+.over .ghost{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 22px;font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="setup" class="wrap">
+ <header>
+  <div><h1>Лунко</h1><p>Вставте текст, задайте швидкість — і клас читає разом з екраном.</p></div>
+  <div class="tools"><div class="lang" role="group" aria-label="Мова / Language / Sprache"><button data-l="uk">Укр</button><button data-l="en">En</button><button data-l="de">De</button></div><button class="icon-btn" id="theme" aria-label="Змінити тему"><svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button></div>
+ </header>
+ <div class="grid">
+  <section class="sheet">
+   <label class="lab" for="text">Текст для читання</label>
+   <textarea id="text" placeholder="Вставте сюди текст…" spellcheck="false"></textarea>
+   <div class="foot"><span id="stats"></span><span><button class="link" id="sample">Вставити приклад</button><button class="link" id="clear">Очистити</button></span></div>
+  </section>
+  <section class="panel">
+   <fieldset>
+    <legend class="lab">Режим</legend>
+    <div class="tiles">
+     <label class="tile"><input type="radio" name="mode" value="word"><svg viewBox="0 0 80 34"><rect x="18" y="11" width="44" height="12" rx="6" class="m"/></svg><span><b>По одному слову</b><small>Слово на весь екран</small></span></label>
+     <label class="tile"><input type="radio" name="mode" value="group"><svg viewBox="0 0 80 34"><rect x="8" y="11" width="18" height="12" rx="6" class="m"/><rect x="31" y="11" width="22" height="12" rx="6" class="m"/><rect x="58" y="11" width="14" height="12" rx="6" class="m"/></svg><span><b>По кілька слів</b><small>Короткі змістові групи</small></span></label>
+     <label class="tile"><input type="radio" name="mode" value="sent"><svg viewBox="0 0 80 34"><rect x="4" y="6" width="72" height="9" rx="4.5"/><rect x="4" y="22" width="72" height="6" rx="3" fill-opacity=".35"/><rect x="4" y="22" width="44" height="6" rx="3" class="m"/></svg><span><b>По реченнях</b><small>Зі шкалою часу</small></span></label>
+     <label class="tile"><input type="radio" name="mode" value="kara"><svg viewBox="0 0 80 34"><rect x="4" y="3" width="72" height="6" rx="3"/><rect x="4" y="14" width="30" height="6" rx="3"/><rect x="36" y="13" width="16" height="8" rx="3" class="m"/><rect x="56" y="14" width="20" height="6" rx="3" fill-opacity=".4"/><rect x="4" y="25" width="50" height="6" rx="3" fill-opacity=".4"/></svg><span><b>Караоке</b><small>Увесь текст із підсвіткою</small></span></label>
+    </div>
+   </fieldset>
+   <div id="grp" class="hide">
+    <span class="lab">Слів у групі</span>
+    <div class="chips" id="gchips"></div>
+   </div>
+   <div>
+    <label class="lab" for="wpm">Темп читання</label>
+    <div class="wpm"><output id="wout" for="wpm">100</output><span>слів за хвилину</span></div>
+    <input type="range" id="wpm" min="20" max="300" step="5" value="100">
+    <div class="chips" id="pchips"></div>
+   </div>
+   <label class="chk"><input type="checkbox" id="pause" checked> <span id="pauseL">Робити паузи на розділових знаках</span></label>
+   <button class="go" id="start">Почати читання</button>
+  </section>
+ </div>
+ <footer><span><span id="auth">Автор</span>: <a href="https://codenamexxv.github.io/teacher/" target="_blank" rel="noopener">Ігор Шуляк</a></span><span>© <span id="yr">2026</span></span></footer>
+</main>
+
+<div class="stage hide m-word" id="stage" style="--fs:1">
+ <div class="top">
+  <button class="tb" id="exit" aria-label="До тексту"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <span class="tag" id="tag"></span><span class="sp"></span>
+  <button class="tb" id="fsm" aria-label="Менший шрифт">А−</button>
+  <button class="tb" id="fsp" aria-label="Більший шрифт">А+</button>
+ </div>
+ <div class="main-area" id="area"><div class="txt" id="txt" aria-live="off"></div></div>
+ <div class="dock">
+  <div class="tl" id="tl" role="slider" aria-label="Позиція в тексті" tabindex="0"></div>
+  <div class="row">
+   <span class="time" id="time">0:00 / 0:00</span>
+   <div class="ctl">
+    <button class="tb" id="prev" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5L9 12l10 7z"/></svg></button>
+    <button class="tb main" id="play" aria-label="Пауза"><svg viewBox="0 0 24 24"><path d="M7 5v14M17 5v14"/></svg></button>
+    <button class="tb" id="next" aria-label="Далі"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
+    <button class="tb" id="rst" aria-label="Спочатку"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg></button>
+   </div>
+   <div class="pace"><button class="tb" id="wm" aria-label="Повільніше">−</button><b id="wnow">100</b><small>сл/хв</small><button class="tb" id="wp" aria-label="Швидше">+</button></div>
+  </div>
+ </div>
+ <div class="over hide" id="cd"><div class="big" id="cdn">3</div></div>
+ <div class="over hide" id="end"><h2>Прочитали!</h2><p class="time" id="endinfo"></p><div class="acts"><button class="go" id="again">Ще раз</button><button class="ghost" id="back">До тексту</button></div></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const SAMPLE="Їжачок Колючка прокинувся рано-вранці. За вікном шурхотіло золоте листя, а в повітрі пахло дощем і яблуками. «Сьогодні важливий день», — подумав він і потягнувся. Треба було зібрати останні гриби, перш ніж прийде перший морозець.\n\nКолючка взяв кошик, натягнув м’яку шапку й вийшов за двері. Стежка вела до старого дуба, де завжди росли найкращі опеньки. По дорозі він зустрів білочку. — Доброго ранку! — гукнула вона. — Куди так поспішаєш? — До дуба по гриби, — усміхнувся їжачок. — Ходімо разом!";
+const END=/[.!?…]["»”’)\]]*$/,MID=/[,;:—–]["»”)]*$/;
+const MK={word:'m1',group:'m2',sent:'m3',kara:'m4'};
+const I18N={
+uk:{brand:'Лунко',auth:'Автор',title:'Лунко — читання вголос у темпі',sub:'Вставте текст, задайте швидкість — і клас читає разом з екраном.',lblText:'Текст для читання',ph:'Вставте сюди текст…',sample:'Вставити приклад',clear:'Очистити',lblMode:'Режим',m1:'По одному слову',d1:'Слово на весь екран',m2:'По кілька слів',d2:'Короткі змістові групи',m3:'По реченнях',d3:'Зі шкалою часу',m4:'Караоке',d4:'Увесь текст із підсвіткою',lblGrp:'Слів у групі',lblWpm:'Темп читання',wpmU:'слів за хвилину',pause:'Робити паузи на розділових знаках',start:'Почати читання',exit:'До тексту',fsm:'Менший шрифт',fsp:'Більший шрифт',tl:'Позиція в тексті',prev:'Назад',next:'Далі',rst:'Спочатку',wm:'Повільніше',wp:'Швидше',wpmShort:'сл/хв',done:'Прочитали!',again:'Ще раз',pausL:'Пауза',resume:'Продовжити',empty:'Текст порожній',words:'слів',sents:'реч.',theme:'Змінити тему'},
+en:{brand:'Lunko',auth:'Author',title:'Lunko — paced reading aloud',sub:'Paste a text, set the pace — and the class reads along with the screen.',lblText:'Text to read',ph:'Paste your text here…',sample:'Insert sample',clear:'Clear',lblMode:'Mode',m1:'One word at a time',d1:'One word, full screen',m2:'A few words',d2:'Short meaningful chunks',m3:'Sentence by sentence',d3:'With a timeline',m4:'Karaoke',d4:'Whole text, highlighted',lblGrp:'Words per chunk',lblWpm:'Reading pace',wpmU:'words per minute',pause:'Pause at punctuation',start:'Start reading',exit:'Back to text',fsm:'Smaller text',fsp:'Larger text',tl:'Position in text',prev:'Back',next:'Forward',rst:'Restart',wm:'Slower',wp:'Faster',wpmShort:'wpm',done:'Done reading!',again:'Again',pausL:'Pause',resume:'Resume',empty:'The text is empty',words:'words',sents:'sent.',theme:'Change theme'},
+de:{brand:'Lunko',auth:'Autor',title:'Lunko — Lesen im Takt',sub:'Text einfügen, Tempo einstellen – und die Klasse liest mit dem Bildschirm mit.',lblText:'Lesetext',ph:'Text hier einfügen…',sample:'Beispiel einfügen',clear:'Leeren',lblMode:'Modus',m1:'Wort für Wort',d1:'Ein Wort im Vollbild',m2:'Mehrere Wörter',d2:'Kurze Sinngruppen',m3:'Satzweise',d3:'Mit Zeitleiste',m4:'Karaoke',d4:'Ganzer Text mit Hervorhebung',lblGrp:'Wörter pro Gruppe',lblWpm:'Lesetempo',wpmU:'Wörter pro Minute',pause:'Pausen bei Satzzeichen',start:'Lesen starten',exit:'Zurück zum Text',fsm:'Kleinere Schrift',fsp:'Größere Schrift',tl:'Position im Text',prev:'Zurück',next:'Weiter',rst:'Von vorn',wm:'Langsamer',wp:'Schneller',wpmShort:'W/Min',done:'Geschafft!',again:'Nochmal',pausL:'Pause',resume:'Fortsetzen',empty:'Der Text ist leer',words:'Wörter',sents:'Sätze',theme:'Design wechseln'}};
+let L='uk';try{L=localStorage.getItem('tempo-lang')||'uk'}catch{}if(!I18N[L])L='uk';
+const t=k=>I18N[L][k];
+const st={mode:'word',wpm:100,group:3,pause:true,fs:1,pos:0,playing:false,u:-1,wi:0,words:[],cw:[],units:[],uOf:[],total:0,k:1,segs:[],el:[]};
+let raf=0,last=0,cdT=0,idleT=0;
+
+/* setup */
+const T=$('#text');
+function load(){try{const s=JSON.parse(localStorage.getItem('tempo')||'{}');T.value=s.text??SAMPLE;st.wpm=s.wpm||100;st.mode=s.mode||'word';st.group=s.group||3;st.pause=s.pause!==false}catch{T.value=SAMPLE}}
+function save(){try{localStorage.setItem('tempo',JSON.stringify({text:T.value,wpm:st.wpm,mode:st.mode,group:st.group,pause:st.pause}))}catch{}}
+function fmt(ms){const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function stats(){const n=(T.value.match(/\S+/g)||[]).length,sn=(T.value.match(/[.!?…]+["»”’)]*(\s|$)/g)||[]).length;
+ $('#stats').textContent=n?`${n} ${t('words')} · ${sn||1} ${t('sents')} · ≈ ${fmt(n*60000/st.wpm)}`:t('empty');$('#start').disabled=!n}
+function sync(){$('#wpm').value=st.wpm;$('#wout').textContent=st.wpm;$('#pause').checked=st.pause;
+ document.querySelectorAll('[name=mode]').forEach(r=>r.checked=r.value===st.mode);
+ $('#grp').classList.toggle('hide',st.mode!=='group');
+ document.querySelectorAll('#pchips .chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.v===st.wpm));
+ document.querySelectorAll('#gchips .chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.v===st.group));stats();save()}
+[40,60,90,120,160,200].forEach(v=>{const b=document.createElement('button');b.className='chip';b.textContent=v;b.dataset.v=v;b.onclick=()=>{st.wpm=v;sync()};$('#pchips').append(b)});
+[2,3,4,5].forEach(v=>{const b=document.createElement('button');b.className='chip';b.textContent=v;b.dataset.v=v;b.onclick=()=>{st.group=v;sync()};$('#gchips').append(b)});
+$('#wpm').oninput=e=>{st.wpm=+e.target.value;sync()};
+document.querySelectorAll('[name=mode]').forEach(r=>r.onchange=()=>{st.mode=r.value;sync()});
+$('#pause').onchange=e=>{st.pause=e.target.checked;sync()};
+T.oninput=()=>{stats();save()};
+$('#sample').onclick=()=>{T.value=SAMPLE;sync()};
+$('#clear').onclick=()=>{T.value='';sync();T.focus()};
+$('#theme').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==='dark'?'light':'dark'};
+
+/* parse */
+function parse(){
+ const W=[];T.value.split(/\n+/).forEach(l=>{const ws=l.match(/\S+/g)||[];ws.forEach((t,i)=>W.push({t,par:i===ws.length-1}))});
+ let s=0,acc=0;st.cw=[];
+ W.forEach((w,i)=>{const len=(w.t.match(/[\p{L}\p{N}]/gu)||[]).length;
+  const end=END.test(w.t)||w.par;w.s=s;if(end)s++;w.end=end;
+  let x=1+Math.max(0,len-7)*.06;
+  if(st.pause){x+=END.test(w.t)?1:MID.test(w.t)?.45:0;if(w.par)x+=.5}
+  w.w=x;st.cw.push(acc);acc+=x});
+ st.words=W;st.total=acc;st.k=acc/W.length;
+ const U=[];
+ if(st.mode==='word'||st.mode==='kara')W.forEach((w,i)=>U.push({a:i,b:i}));
+ else if(st.mode==='group'){let a=0;W.forEach((w,i)=>{if(i-a+1>=st.group||w.end||i===W.length-1){U.push({a,b:i});a=i+1}})}
+ else{let a=0;W.forEach((w,i)=>{if(w.end||i===W.length-1){U.push({a,b:i});a=i+1}})}
+ st.units=U;st.uOf=[];U.forEach((u,k)=>{for(let i=u.a;i<=u.b;i++)st.uOf[i]=k});
+}
+const wordAt=p=>{const c=st.cw;let lo=0,hi=c.length-1;while(lo<hi){const m=(lo+hi+1)>>1;c[m]<=p?lo=m:hi=m-1}return lo};
+const msPerW=()=>60000/(st.wpm*st.k);
+
+/* stage build */
+function build(){
+ const tx=$('#txt');tx.innerHTML='';st.el=[];
+ if(st.mode==='kara'){let p=document.createElement('p');st.words.forEach((w,i)=>{const e=document.createElement('i');e.textContent=w.t;st.el.push(e);p.append(e,' ');if(w.par){tx.append(p);p=document.createElement('p')}});if(p.childNodes.length)tx.append(p)}
+ const tl=$('#tl');tl.innerHTML='';st.segs=[];
+ const S={};st.words.forEach((w,i)=>{(S[w.s]=S[w.s]||{a:i}).b=i});
+ Object.values(S).forEach(s=>{const d=document.createElement('div'),f=document.createElement('i');d.className='seg';d.append(f);
+  const start=st.cw[s.a],len=st.cw[s.b]+st.words[s.b].w-start;d.style.flexGrow=len;tl.append(d);st.segs.push({f,start,len})});
+ $('#stage').className='stage m-'+st.mode;$('#stage').style.setProperty('--fs',st.fs);
+ $('#tag').textContent=t(MK[st.mode]);
+}
+function showUnit(u){
+ if(st.mode==='kara')return;const x=st.units[u];
+ $('#txt').textContent=st.words.slice(x.a,x.b+1).map(w=>w.t).join(' ');
+}
+function paintKara(i,old){
+ const lo=Math.min(i,old),hi=Math.max(i,old);
+ for(let k=lo;k<=hi;k++)st.el[k].className=k<i?'done':k===i?'now':'';
+ const e=st.el[i],r=e.getBoundingClientRect(),a=$('#area').getBoundingClientRect();
+ if(r.top<a.top+a.height*.2||r.bottom>a.top+a.height*.6)$('#area').scrollTo({top:$('#area').scrollTop+r.top-a.top-a.height*.3,behavior:'smooth'});
+}
+function update(){
+ const i=wordAt(st.pos),u=st.uOf[i];
+ if(u!==st.u){st.u=u;showUnit(u)}
+ if(st.mode==='kara'&&(i!==st.wi||st.force)){paintKara(i,st.force?0:st.wi);if(st.force)for(let k=i+1;k<st.el.length;k++)st.el[k].className=''}
+ st.wi=i;st.force=false;
+ st.segs.forEach(s=>s.f.style.transform=`scaleX(${clamp((st.pos-s.start)/s.len,0,1)})`);
+ $('#time').textContent=fmt(st.pos*msPerW())+' / '+fmt(st.total*msPerW());
+ $('#wnow').textContent=st.wpm;
+}
+function tick(t){
+ if(!st.playing)return;
+ const dt=last?Math.min(t-last,100):0;last=t;
+ st.pos+=dt/msPerW();
+ if(st.pos>=st.total){st.pos=st.total-1e-6;update();return finish()}
+ update();raf=requestAnimationFrame(tick);
+}
+function setPlay(on){
+ st.playing=on;last=0;cancelAnimationFrame(raf);
+ $('#play').innerHTML=on?'<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>':'<svg viewBox="0 0 24 24"><path d="M7 5v14l12-7z" fill="currentColor"/></svg>';
+ $('#play').setAttribute('aria-label',t(on?'pausL':'resume'));
+ if(on)raf=requestAnimationFrame(tick);wake();
+}
+function seek(p){st.pos=clamp(p,0,st.total-1e-6);st.u=-1;st.force=true;update()}
+function step(d){const u=st.uOf[wordAt(st.pos)],s=st.units[u];
+ if(d<0&&st.pos-st.cw[s.a]>.4)return seek(st.cw[s.a]);
+ seek(st.cw[st.units[clamp(u+d,0,st.units.length-1)].a])}
+function finish(){setPlay(false);$('#endinfo').textContent=`${st.words.length} ${t('words')} · ${st.wpm} ${t('wpmShort')} · ${fmt(st.total*msPerW())}`;$('#end').classList.remove('hide')}
+function run(from0){
+ $('#end').classList.add('hide');if(from0)seek(0);
+ let n=3;clearInterval(cdT);$('#cd').classList.remove('hide');$('#cdn').textContent=n;
+ cdT=setInterval(()=>{n--;if(n>0)$('#cdn').textContent=n;else{clearInterval(cdT);$('#cd').classList.add('hide');setPlay(true)}},750);
+}
+function open(){
+ parse();if(!st.words.length)return;
+ st.pos=0;st.u=-1;st.wi=0;build();
+ $('#setup').classList.add('hide');$('#stage').classList.remove('hide');
+ st.force=true;update();run(false);
+}
+function close(){clearInterval(cdT);setPlay(false);$('#cd').classList.add('hide');$('#end').classList.add('hide');$('#stage').classList.add('hide');$('#setup').classList.remove('hide');sync()}
+function wake(){const s=$('#stage');s.classList.remove('idle');clearTimeout(idleT);if(st.playing)idleT=setTimeout(()=>s.classList.add('idle'),2500)}
+function wpm(d){st.wpm=clamp(st.wpm+d,20,300);update();save()}
+function fs(d){st.fs=clamp(+(st.fs+d).toFixed(2),.5,1.6);$('#stage').style.setProperty('--fs',st.fs)}
+
+$('#start').onclick=open;$('#exit').onclick=close;$('#back').onclick=close;
+$('#again').onclick=()=>run(true);
+$('#play').onclick=()=>{if(!$('#cd').classList.contains('hide'))return;if(!st.playing&&st.pos>=st.total-1e-3)return run(true);setPlay(!st.playing)};
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);$('#rst').onclick=()=>{seek(0)};
+$('#wm').onclick=()=>wpm(-5);$('#wp').onclick=()=>wpm(5);$('#fsm').onclick=()=>fs(-.1);$('#fsp').onclick=()=>fs(.1);
+const tl=$('#tl');
+const tlSeek=e=>{const r=tl.getBoundingClientRect(),f=clamp((e.clientX-r.left)/r.width,0,1);const i=wordAt(f*st.total);seek(st.cw[st.units[st.uOf[i]].a]);if(!st.playing&&$('#end').classList.contains('hide'))wake()};
+tl.onpointerdown=e=>{tl.setPointerCapture(e.pointerId);tlSeek(e);tl.onpointermove=tlSeek};tl.onpointerup=()=>tl.onpointermove=null;
+['mousemove','touchstart','pointerdown'].forEach(ev=>$('#stage').addEventListener(ev,wake,{passive:true}));
+addEventListener('keydown',e=>{
+ if($('#stage').classList.contains('hide')||e.target.closest('button,[role=slider]')&&e.key===' ')return;
+ const k=e.key;wake();
+ if(k===' '){e.preventDefault();$('#play').click()}
+ else if(k==='ArrowRight'){e.preventDefault();step(1)}else if(k==='ArrowLeft'){e.preventDefault();step(-1)}
+ else if(k==='ArrowUp'){e.preventDefault();wpm(5)}else if(k==='ArrowDown'){e.preventDefault();wpm(-5)}
+ else if(k==='Escape')close();
+ else if(k==='f'||k==='F'||k==='а'||k==='А'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}
+});
+const B=[['h1','brand'],['#auth','auth'],['header p','sub'],['label[for=text]','lblText'],['#text','ph','placeholder'],['#sample','sample'],['#clear','clear'],['fieldset legend','lblMode'],['.tiles label:nth-child(1) b','m1'],['.tiles label:nth-child(1) small','d1'],['.tiles label:nth-child(2) b','m2'],['.tiles label:nth-child(2) small','d2'],['.tiles label:nth-child(3) b','m3'],['.tiles label:nth-child(3) small','d3'],['.tiles label:nth-child(4) b','m4'],['.tiles label:nth-child(4) small','d4'],['#grp .lab','lblGrp'],['label[for=wpm]','lblWpm'],['.wpm span','wpmU'],['#pauseL','pause'],['#start','start'],['#exit','exit','aria-label'],['#fsm','fsm','aria-label'],['#fsp','fsp','aria-label'],['#tl','tl','aria-label'],['#prev','prev','aria-label'],['#next','next','aria-label'],['#rst','rst','aria-label'],['#wm','wm','aria-label'],['#wp','wp','aria-label'],['.pace small','wpmShort'],['#end h2','done'],['#again','again'],['#back','exit'],['#theme','theme','aria-label']];
+function applyLang(){
+ B.forEach(([s,k,a])=>{const e=document.querySelector(s);if(e)a?e.setAttribute(a,t(k)):e.textContent=t(k)});
+ document.documentElement.lang=L;document.title=t('title');
+ document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+ $('#play').setAttribute('aria-label',t(st.playing?'pausL':'resume'));
+ if(st.words.length)$('#tag').textContent=t(MK[st.mode]);
+ stats()}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('tempo-lang',L)}catch{}applyLang()});
+$('#yr').textContent=new Date().getFullYear();
+load();applyLang();sync();
+</script>
+</body>
+</html>
