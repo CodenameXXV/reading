@@ -58,6 +58,14 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:10px 0 6px}
 .go{background:var(--acc);color:var(--acc-ink);border:0;border-radius:14px;padding:16px 22px;font-size:1.15rem;font-weight:600;width:100%}
 .go:disabled{opacity:.4;cursor:not-allowed}
 footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:center;text-align:center;flex-wrap:wrap;gap:6px 18px;color:var(--mute);font-size:.92rem}footer a{color:var(--acc);font-weight:500}
+.ocr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.alt{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-weight:600;display:inline-flex;gap:8px;align-items:center}
+.alt:hover:not(:disabled){background:var(--sel)}
+.alt:disabled{opacity:.5;cursor:progress}
+.alt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+select.alt{font-weight:500}
+#ocrS{color:var(--mute);font-size:.92rem;flex:1 1 200px}
+.sheet.drag{outline:2px dashed var(--acc);outline-offset:-6px}
 .hide{display:none!important}
 
 /* STAGE */
@@ -109,8 +117,14 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);display
  <div class="grid">
   <section class="sheet">
    <label class="lab" for="text">Текст для читання</label>
-   <textarea id="text" placeholder="Вставте сюди текст…" spellcheck="false"></textarea>
+   <textarea id="text" placeholder="Вставте сюди текст…&#10;&#10;Або вставте зображення: скопіюйте його чи зробіть скріншот і натисніть Ctrl+V (або правою кнопкою миші → «Вставити»).&#10;Можна також перетягнути файл зображення в це поле — текст розпізнається автоматично." spellcheck="false"></textarea>
    <div class="foot"><span id="stats"></span><span><button class="link" id="sample">Вставити приклад</button><button class="link" id="clear">Очистити</button></span></div>
+   <div class="ocr">
+    <button class="alt" id="ocrBtn" type="button"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg><span id="ocrT">Розпізнати текст із зображення</span></button>
+    <select class="alt" id="ocrL" aria-label="Мова тексту на зображенні"><option value="ukr+eng">Укр + En</option><option value="eng">English</option><option value="deu+eng">Deutsch + En</option></select>
+    <input type="file" id="ocrF" accept="image/*" class="hide">
+    <span id="ocrS" role="status" aria-live="polite"></span>
+   </div>
   </section>
   <section class="panel">
    <fieldset>
@@ -170,9 +184,9 @@ const SAMPLE="Їжачок Колючка прокинувся рано-вран
 const END=/[.!?…]["»”’)\]]*$/,MID=/[,;:—–]["»”)]*$/;
 const MK={word:'m1',group:'m2',sent:'m3',kara:'m4'};
 const I18N={
-uk:{brand:'Ритмо',auth:'Автор',title:'Ритмо — читання вголос у темпі',sub:'Вставте текст, задайте швидкість — і клас читає разом з екраном.',lblText:'Текст для читання',ph:'Вставте сюди текст…',sample:'Вставити приклад',clear:'Очистити',lblMode:'Режим',m1:'По одному слову',d1:'Слово на весь екран',m2:'По кілька слів',d2:'Короткі змістові групи',m3:'По реченнях',d3:'Зі шкалою часу',m4:'Караоке',d4:'Увесь текст із підсвіткою',lblGrp:'Слів у групі',lblWpm:'Темп читання',wpmU:'слів за хвилину',pause:'Робити паузи на розділових знаках',start:'Почати читання',exit:'До тексту',fsm:'Менший шрифт',fsp:'Більший шрифт',tl:'Позиція в тексті',prev:'Назад',next:'Далі',rst:'Спочатку',wm:'Повільніше',wp:'Швидше',wpmShort:'сл/хв',done:'Прочитали!',again:'Ще раз',pausL:'Пауза',resume:'Продовжити',empty:'Текст порожній',words:'слів',sents:'реч.',theme:'Змінити тему'},
-en:{brand:'Ritmo',auth:'Author',title:'Ritmo — paced reading aloud',sub:'Paste a text, set the pace — and the class reads along with the screen.',lblText:'Text to read',ph:'Paste your text here…',sample:'Insert sample',clear:'Clear',lblMode:'Mode',m1:'One word at a time',d1:'One word, full screen',m2:'A few words',d2:'Short meaningful chunks',m3:'Sentence by sentence',d3:'With a timeline',m4:'Karaoke',d4:'Whole text, highlighted',lblGrp:'Words per chunk',lblWpm:'Reading pace',wpmU:'words per minute',pause:'Pause at punctuation',start:'Start reading',exit:'Back to text',fsm:'Smaller text',fsp:'Larger text',tl:'Position in text',prev:'Back',next:'Forward',rst:'Restart',wm:'Slower',wp:'Faster',wpmShort:'wpm',done:'Done reading!',again:'Again',pausL:'Pause',resume:'Resume',empty:'The text is empty',words:'words',sents:'sent.',theme:'Change theme'},
-de:{brand:'Ritmo',auth:'Autor',title:'Ritmo — Lesen im Takt',sub:'Text einfügen, Tempo einstellen – und die Klasse liest mit dem Bildschirm mit.',lblText:'Lesetext',ph:'Text hier einfügen…',sample:'Beispiel einfügen',clear:'Leeren',lblMode:'Modus',m1:'Wort für Wort',d1:'Ein Wort im Vollbild',m2:'Mehrere Wörter',d2:'Kurze Sinngruppen',m3:'Satzweise',d3:'Mit Zeitleiste',m4:'Karaoke',d4:'Ganzer Text mit Hervorhebung',lblGrp:'Wörter pro Gruppe',lblWpm:'Lesetempo',wpmU:'Wörter pro Minute',pause:'Pausen bei Satzzeichen',start:'Lesen starten',exit:'Zurück zum Text',fsm:'Kleinere Schrift',fsp:'Größere Schrift',tl:'Position im Text',prev:'Zurück',next:'Weiter',rst:'Von vorn',wm:'Langsamer',wp:'Schneller',wpmShort:'W/Min',done:'Geschafft!',again:'Nochmal',pausL:'Pause',resume:'Fortsetzen',empty:'Der Text ist leer',words:'Wörter',sents:'Sätze',theme:'Design wechseln'}};
+uk:{brand:'Ритмо',auth:'Автор',title:'Ритмо — читання вголос у темпі',sub:'Вставте текст, задайте швидкість — і клас читає разом з екраном.',lblText:'Текст для читання',ph:'Вставте сюди текст…\n\nАбо вставте зображення: скопіюйте його чи зробіть скріншот і натисніть Ctrl+V (або правою кнопкою миші → «Вставити»).\nМожна також перетягнути файл зображення в це поле — текст розпізнається автоматично.',sample:'Вставити приклад',clear:'Очистити',lblMode:'Режим',m1:'По одному слову',d1:'Слово на весь екран',m2:'По кілька слів',d2:'Короткі змістові групи',m3:'По реченнях',d3:'Зі шкалою часу',m4:'Караоке',d4:'Увесь текст із підсвіткою',lblGrp:'Слів у групі',lblWpm:'Темп читання',wpmU:'слів за хвилину',pause:'Робити паузи на розділових знаках',start:'Почати читання',exit:'До тексту',fsm:'Менший шрифт',fsp:'Більший шрифт',tl:'Позиція в тексті',prev:'Назад',next:'Далі',rst:'Спочатку',wm:'Повільніше',wp:'Швидше',wpmShort:'сл/хв',done:'Прочитали!',again:'Ще раз',pausL:'Пауза',resume:'Продовжити',empty:'Текст порожній',words:'слів',sents:'реч.',theme:'Змінити тему',ocr:'Розпізнати текст із зображення',ocrLang:'Мова тексту на зображенні',ocrHint:'Оберіть файл, вставте скріншот (Ctrl+V) або перетягніть зображення',ocrLoad:'Завантаження модуля розпізнавання…',ocrRec:'Розпізнаю',ocrNone:'Текст не знайдено',ocrDone:'Готово — текст додано',ocrErr:'Не вдалося розпізнати. Перевірте інтернет і спробуйте ще раз'},
+en:{brand:'Ritmo',auth:'Author',title:'Ritmo — paced reading aloud',sub:'Paste a text, set the pace — and the class reads along with the screen.',lblText:'Text to read',ph:'Paste your text here…\n\nOr paste an image: copy it or take a screenshot, then press Ctrl+V (or right-click → Paste).\nYou can also drag an image file into this box — the text will be recognized automatically.',sample:'Insert sample',clear:'Clear',lblMode:'Mode',m1:'One word at a time',d1:'One word, full screen',m2:'A few words',d2:'Short meaningful chunks',m3:'Sentence by sentence',d3:'With a timeline',m4:'Karaoke',d4:'Whole text, highlighted',lblGrp:'Words per chunk',lblWpm:'Reading pace',wpmU:'words per minute',pause:'Pause at punctuation',start:'Start reading',exit:'Back to text',fsm:'Smaller text',fsp:'Larger text',tl:'Position in text',prev:'Back',next:'Forward',rst:'Restart',wm:'Slower',wp:'Faster',wpmShort:'wpm',done:'Done reading!',again:'Again',pausL:'Pause',resume:'Resume',empty:'The text is empty',words:'words',sents:'sent.',theme:'Change theme',ocr:'Recognize text from image',ocrLang:'Language of the text in the image',ocrHint:'Choose a file, paste a screenshot (Ctrl+V) or drop an image here',ocrLoad:'Loading recognition module…',ocrRec:'Recognizing',ocrNone:'No text found',ocrDone:'Done — text added',ocrErr:'Recognition failed. Check your connection and try again'},
+de:{brand:'Ritmo',auth:'Autor',title:'Ritmo — Lesen im Takt',sub:'Text einfügen, Tempo einstellen – und die Klasse liest mit dem Bildschirm mit.',lblText:'Lesetext',ph:'Text hier einfügen…\n\nOder ein Bild einfügen: kopieren oder Screenshot machen, dann Strg+V drücken (oder Rechtsklick → Einfügen).\nBilddatei kann auch in dieses Feld gezogen werden — der Text wird automatisch erkannt.',sample:'Beispiel einfügen',clear:'Leeren',lblMode:'Modus',m1:'Wort für Wort',d1:'Ein Wort im Vollbild',m2:'Mehrere Wörter',d2:'Kurze Sinngruppen',m3:'Satzweise',d3:'Mit Zeitleiste',m4:'Karaoke',d4:'Ganzer Text mit Hervorhebung',lblGrp:'Wörter pro Gruppe',lblWpm:'Lesetempo',wpmU:'Wörter pro Minute',pause:'Pausen bei Satzzeichen',start:'Lesen starten',exit:'Zurück zum Text',fsm:'Kleinere Schrift',fsp:'Größere Schrift',tl:'Position im Text',prev:'Zurück',next:'Weiter',rst:'Von vorn',wm:'Langsamer',wp:'Schneller',wpmShort:'W/Min',done:'Geschafft!',again:'Nochmal',pausL:'Pause',resume:'Fortsetzen',empty:'Der Text ist leer',words:'Wörter',sents:'Sätze',theme:'Design wechseln',ocr:'Text aus Bild erkennen',ocrLang:'Sprache des Textes im Bild',ocrHint:'Datei wählen, Screenshot einfügen (Strg+V) oder Bild hierher ziehen',ocrLoad:'Erkennungsmodul wird geladen…',ocrRec:'Erkenne',ocrNone:'Kein Text gefunden',ocrDone:'Fertig — Text hinzugefügt',ocrErr:'Erkennung fehlgeschlagen. Verbindung prüfen und erneut versuchen'}};
 let L='uk';try{L=localStorage.getItem('tempo-lang')||'uk'}catch{}if(!I18N[L])L='uk';
 const t=k=>I18N[L][k];
 const st={mode:'word',wpm:100,group:3,pause:true,fs:1,pos:0,playing:false,u:-1,wi:0,words:[],cw:[],units:[],uOf:[],total:0,k:1,segs:[],el:[]};
@@ -301,13 +315,83 @@ addEventListener('keydown',e=>{
  else if(k==='Escape')close();
  else if(k==='f'||k==='F'||k==='а'||k==='А'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()}
 });
-const B=[['h1','brand'],['#auth','auth'],['header p','sub'],['label[for=text]','lblText'],['#text','ph','placeholder'],['#sample','sample'],['#clear','clear'],['fieldset legend','lblMode'],['.tiles label:nth-child(1) b','m1'],['.tiles label:nth-child(1) small','d1'],['.tiles label:nth-child(2) b','m2'],['.tiles label:nth-child(2) small','d2'],['.tiles label:nth-child(3) b','m3'],['.tiles label:nth-child(3) small','d3'],['.tiles label:nth-child(4) b','m4'],['.tiles label:nth-child(4) small','d4'],['#grp .lab','lblGrp'],['label[for=wpm]','lblWpm'],['.wpm span','wpmU'],['#pauseL','pause'],['#start','start'],['#exit','exit','aria-label'],['#fsm','fsm','aria-label'],['#fsp','fsp','aria-label'],['#tl','tl','aria-label'],['#prev','prev','aria-label'],['#next','next','aria-label'],['#rst','rst','aria-label'],['#wm','wm','aria-label'],['#wp','wp','aria-label'],['.pace small','wpmShort'],['#end h2','done'],['#again','again'],['#back','exit'],['#theme','theme','aria-label']];
+
+const OCR_SRC='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+let tessP=null,ocrBusy=false;
+function loadTess(){
+ if(window.Tesseract)return Promise.resolve();
+ return tessP||(tessP=new Promise((ok,no)=>{const s=document.createElement('script');s.src=OCR_SRC;s.onload=ok;s.onerror=()=>{tessP=null;no(new Error('load'))};document.head.append(s)}));
+}
+function prepImage(file){
+ return new Promise((ok,no)=>{
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+   const m=Math.max(img.width,img.height);
+   const sc=m<1600?Math.min(2.5,1600/m):m>3200?3200/m:1;
+   const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+   const x=c.getContext('2d',{willReadFrequently:true});
+   x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+   x.drawImage(img,0,0,c.width,c.height);
+   URL.revokeObjectURL(url);
+   const d=x.getImageData(0,0,c.width,c.height),p=d.data;let sum=0;
+   for(let i=0;i<p.length;i+=4){const g=.299*p[i]+.587*p[i+1]+.114*p[i+2];p[i]=p[i+1]=p[i+2]=g;sum+=g}
+   if(sum/(p.length/4)<110)for(let i=0;i<p.length;i+=4){p[i]=p[i+1]=p[i+2]=255-p[i]}
+   x.putImageData(d,0,0);ok(c)};
+  img.onerror=()=>{URL.revokeObjectURL(url);no(new Error('img'))};
+  img.src=url});
+}
+function cleanOcr(s){
+ return s.replace(/\r/g,'').replace(/(\p{L})[-\u00AD]\n(\p{Ll})/gu,'$1$2').split(/\n\s*\n/).map(p=>p.replace(/\s*\n\s*/g,' ').replace(/[ \t]{2,}/g,' ').trim()).filter(Boolean).join('\n\n');
+}
+async function ocr(file){
+ if(ocrBusy||!file||!file.type.startsWith('image/'))return;
+ const S=$('#ocrS');ocrBusy=true;$('#ocrBtn').disabled=true;S.textContent=t('ocrLoad');
+ let w=null;
+ try{
+  await loadTess();
+  const cv=await prepImage(file);
+  w=await Tesseract.createWorker($('#ocrL').value,1,{logger:m=>{
+   S.textContent=m.status==='recognizing text'?`${t('ocrRec')} ${Math.round(m.progress*100)}%`:t('ocrLoad')}});
+  const r=await w.recognize(cv);
+  const txt=cleanOcr(r.data.text||'');
+  if(!txt)S.textContent=t('ocrNone');
+  else{
+   T.value=T.value.trim()?T.value.replace(/\s+$/,'')+'\n\n'+txt:txt;
+   T.dispatchEvent(new Event('input'));T.scrollTop=T.scrollHeight;S.textContent=t('ocrDone');
+  }
+ }catch(e){S.textContent=t('ocrErr')}
+ finally{if(w)try{await w.terminate()}catch{}ocrBusy=false;$('#ocrBtn').disabled=false}
+}
+let ol=null;try{ol=localStorage.getItem('tempo-ocr')}catch{}
+$('#ocrL').value=ol||({uk:'ukr+eng',en:'eng',de:'deu+eng'})[L];
+if(!$('#ocrL').value)$('#ocrL').value='ukr+eng';
+$('#ocrL').onchange=e=>{try{localStorage.setItem('tempo-ocr',e.target.value)}catch{}};
+$('#ocrBtn').onclick=()=>$('#ocrF').click();
+$('#ocrF').onchange=e=>{ocr(e.target.files[0]);e.target.value=''};
+addEventListener('paste',e=>{
+ if(!$('#stage').classList.contains('hide')||!e.clipboardData||e.clipboardData.getData('text'))return;
+ const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));
+ if(f){e.preventDefault();ocr(f)}
+});
+const sheet=document.querySelector('.sheet');
+['dragenter','dragover'].forEach(n=>sheet.addEventListener(n,e=>{
+ if([...(e.dataTransfer?.types||[])].includes('Files')){e.preventDefault();sheet.classList.add('drag')}
+}));
+sheet.addEventListener('dragleave',e=>{if(!sheet.contains(e.relatedTarget))sheet.classList.remove('drag')});
+sheet.addEventListener('drop',e=>{
+ sheet.classList.remove('drag');
+ const f=[...(e.dataTransfer?.files||[])].find(f=>f.type.startsWith('image/'));
+ if(f){e.preventDefault();ocr(f)}
+});
+
+const B=[['h1','brand'],['#auth','auth'],['header p','sub'],['label[for=text]','lblText'],['#text','ph','placeholder'],['#sample','sample'],['#clear','clear'],['fieldset legend','lblMode'],['.tiles label:nth-child(1) b','m1'],['.tiles label:nth-child(1) small','d1'],['.tiles label:nth-child(2) b','m2'],['.tiles label:nth-child(2) small','d2'],['.tiles label:nth-child(3) b','m3'],['.tiles label:nth-child(3) small','d3'],['.tiles label:nth-child(4) b','m4'],['.tiles label:nth-child(4) small','d4'],['#grp .lab','lblGrp'],['label[for=wpm]','lblWpm'],['.wpm span','wpmU'],['#pauseL','pause'],['#start','start'],['#exit','exit','aria-label'],['#fsm','fsm','aria-label'],['#fsp','fsp','aria-label'],['#tl','tl','aria-label'],['#prev','prev','aria-label'],['#next','next','aria-label'],['#rst','rst','aria-label'],['#wm','wm','aria-label'],['#wp','wp','aria-label'],['.pace small','wpmShort'],['#end h2','done'],['#again','again'],['#back','exit'],['#theme','theme','aria-label'],['#ocrT','ocr'],['#ocrL','ocrLang','aria-label']];
 function applyLang(){
  B.forEach(([s,k,a])=>{const e=document.querySelector(s);if(e)a?e.setAttribute(a,t(k)):e.textContent=t(k)});
  document.documentElement.lang=L;document.title=t('title');
  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
  $('#play').setAttribute('aria-label',t(st.playing?'pausL':'resume'));
  if(st.words.length)$('#tag').textContent=t(MK[st.mode]);
+ if(!ocrBusy)$('#ocrS').textContent=t('ocrHint');
  stats()}
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('tempo-lang',L)}catch{}applyLang()});
 $('#yr').textContent=new Date().getFullYear();
